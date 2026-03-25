@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <style>body { font-family: 'Cairo', sans-serif; }</style>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="max-w-md mx-auto">
+        <h1 class="text-2xl font-bold mb-6 text-center">إدارة المتجر</h1>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm mb-8">
+            <h2 class="font-bold mb-4 border-b pb-2">أضف منتجاً جديداً</h2>
+            <input type="text" id="p-name" placeholder="اسم المنتج" class="w-full border p-3 rounded-lg mb-3">
+            <input type="text" id="p-price" placeholder="السعر" class="w-full border p-3 rounded-lg mb-3">
+            <textarea id="p-desc" placeholder="الوصف" class="w-full border p-3 rounded-lg mb-3"></textarea>
+            <input type="text" id="p-img" placeholder="رابط صورة المنتج" class="w-full border p-3 rounded-lg mb-5">
+            <button onclick="sendToStore()" class="w-full bg-green-600 text-white py-3 rounded-xl font-bold">نشر في المتجر فوراً</button>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm">
+            <h2 class="font-bold mb-4 border-b pb-2">الزبائن المسجلون</h2>
+            <div id="customer-list" class="space-y-3 text-sm">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // --- استعمل نفس كود Firebase الذي استعملته في المتجر ---
+        const firebaseConfig = {
+            apiKey: "AIzaSy...", 
+            databaseURL: "https://your-app.firebaseio.com",
+            projectId: "your-app",
+            appId: "1:..."
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        function sendToStore() {
+            const name = document.getElementById('p-name').value;
+            const price = document.getElementById('p-price').value;
+            const desc = document.getElementById('p-desc').value;
+            const img = document.getElementById('p-img').value;
+
+            if(name && price && img) {
+                db.ref('products').push({name, price, desc, img});
+                alert("تم النشر بنجاح!");
+            }
+        }
+
+        // جلب قائمة الزبائن
+        db.ref('customers').on('value', (snap) => {
+            const data = snap.val();
+            let html = '';
+            for(let id in data) {
+                html += `<div class="p-2 border-b">👤 ${data[id].name} | 📱 ${data[id].phone}</div>`;
+            }
+            document.getElementById('customer-list').innerHTML = html;
+        });
+    </script>
+</body>
+</html>
